@@ -1,0 +1,176 @@
+package main
+
+import (
+	"fmt"
+	"math/rand"
+	"time"
+)
+
+// Быстрая сортировка
+func quicksort(arr []int) []int {
+	if len(arr) <= 1 {
+		return arr
+	}
+	
+	pivot := arr[len(arr)/2]
+	var left, middle, right []int
+	
+	for _, x := range arr {
+		switch {
+		case x < pivot:
+			left = append(left, x)
+		case x == pivot:
+			middle = append(middle, x)
+		case x > pivot:
+			right = append(right, x)
+		}
+	}
+	
+	left = quicksort(left)
+	right = quicksort(right)
+	
+	result := append(left, middle...)
+	result = append(result, right...)
+	return result
+}
+
+// Решето Эратосфена для поиска простых чисел
+func sieveOfEratosthenes(n int) []int {
+	if n < 2 {
+		return []int{}
+	}
+	
+	isPrime := make([]bool, n+1)
+	for i := range isPrime {
+		isPrime[i] = true
+	}
+	isPrime[0], isPrime[1] = false, false
+	
+	for i := 2; i*i <= n; i++ {
+		if isPrime[i] {
+			for j := i * i; j <= n; j += i {
+				isPrime[j] = false
+			}
+		}
+	}
+	
+	var primes []int
+	for i := 2; i <= n; i++ {
+		if isPrime[i] {
+			primes = append(primes, i)
+		}
+	}
+	
+	return primes
+}
+
+// Вычисление n-го числа Фибоначчи
+func fibonacci(n int) int {
+	if n <= 1 {
+		return n
+	}
+	a, b := 0, 1
+	for i := 2; i <= n; i++ {
+		a, b = b, a+b
+	}
+	return b
+}
+
+// Умножение матриц
+func matrixMultiply(A, B [][]int) [][]int {
+	rowsA, colsA := len(A), len(A[0])
+	rowsB, colsB := len(B), len(B[0])
+	
+	if colsA != rowsB {
+		panic("Несовместимые размеры матриц")
+	}
+	
+	result := make([][]int, rowsA)
+	for i := range result {
+		result[i] = make([]int, colsB)
+	}
+	
+	for i := 0; i < rowsA; i++ {
+		for j := 0; j < colsB; j++ {
+			for k := 0; k < colsA; k++ {
+				result[i][j] += A[i][k] * B[k][j]
+			}
+		}
+	}
+	
+	return result
+}
+
+func runPerformanceTests() {
+	fmt.Println("🐹 Тест производительности Go")
+	fmt.Println("==================================================")
+	
+	// Тест 1: Быстрая сортировка
+	fmt.Println("\n1. Тест быстрой сортировки")
+	sizes := []int{1000, 5000, 10000}
+	for _, size := range sizes {
+		arr := make([]int, size)
+		for i := range arr {
+			arr[i] = rand.Intn(1000) + 1
+		}
+		
+		start := time.Now()
+		sortedArr := quicksort(arr)
+		elapsed := time.Since(start)
+		
+		fmt.Printf("   Размер %5d: %.6f сек\n", size, elapsed.Seconds())
+		_ = sortedArr // Используем переменную, чтобы избежать предупреждения компилятора
+	}
+	
+	// Тест 2: Поиск простых чисел
+	fmt.Println("\n2. Тест поиска простых чисел (решето Эратосфена)")
+	limits := []int{10000, 50000, 100000}
+	for _, limit := range limits {
+		start := time.Now()
+		primes := sieveOfEratosthenes(limit)
+		elapsed := time.Since(start)
+		
+		fmt.Printf("   Лимит %6d: %.6f сек (найдено %d простых чисел)\n", 
+			limit, elapsed.Seconds(), len(primes))
+	}
+	
+	// Тест 3: Числа Фибоначчи
+	fmt.Println("\n3. Тест чисел Фибоначчи")
+	fibonacciNums := []int{30, 35, 40}
+	for _, n := range fibonacciNums {
+		start := time.Now()
+		result := fibonacci(n)
+		elapsed := time.Since(start)
+		
+		fmt.Printf("   F(%2d): %.6f сек (результат: %d)\n", n, elapsed.Seconds(), result)
+	}
+	
+	// Тест 4: Умножение матриц
+	fmt.Println("\n4. Тест умножения матриц")
+	matrixSizes := []int{100, 200, 300}
+	for _, size := range matrixSizes {
+		A := make([][]int, size)
+		B := make([][]int, size)
+		
+		for i := range A {
+			A[i] = make([]int, size)
+			B[i] = make([]int, size)
+			for j := range A[i] {
+				A[i][j] = rand.Intn(10) + 1
+				B[i][j] = rand.Intn(10) + 1
+			}
+		}
+		
+		start := time.Now()
+		result := matrixMultiply(A, B)
+		elapsed := time.Since(start)
+		
+		fmt.Printf("   Матрица %dx%d: %.6f сек\n", size, size, elapsed.Seconds())
+		_ = result // Используем переменную, чтобы избежать предупреждения компилятора
+	}
+}
+
+func main() {
+	rand.Seed(time.Now().UnixNano())
+	runPerformanceTests()
+}

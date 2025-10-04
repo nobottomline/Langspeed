@@ -1,0 +1,14 @@
+{
+  "name": "typescript-speed-test",
+  "version": "1.0.0",
+  "description": "TypeScript speed test",
+  "main": "main.js",
+  "scripts": {
+    "build": "tsc main.ts --target ES2020 --module commonjs",
+    "start": "node main.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  }
+}
