@@ -174,6 +174,70 @@ check_dependencies() {
         missing_deps+=("typescript")
     fi
     
+    # Zig
+    if command -v zig &> /dev/null; then
+        echo -e "${GREEN}✅ Zig найден${NC}"
+    else
+        echo -e "${RED}❌ Zig не найден${NC}"
+        missing_deps+=("zig")
+    fi
+    
+    # Ruby
+    if command -v ruby &> /dev/null; then
+        echo -e "${GREEN}✅ Ruby найден${NC}"
+    else
+        echo -e "${RED}❌ Ruby не найден${NC}"
+        missing_deps+=("ruby")
+    fi
+    
+    # PHP
+    if command -v php &> /dev/null; then
+        echo -e "${GREEN}✅ PHP найден${NC}"
+    else
+        echo -e "${RED}❌ PHP не найден${NC}"
+        missing_deps+=("php")
+    fi
+    
+    # Scala
+    if command -v scalac &> /dev/null && command -v scala &> /dev/null; then
+        echo -e "${GREEN}✅ Scala найден${NC}"
+    else
+        echo -e "${RED}❌ Scala не найден${NC}"
+        missing_deps+=("scala")
+    fi
+    
+    # Haskell
+    if command -v ghc &> /dev/null; then
+        echo -e "${GREEN}✅ Haskell найден${NC}"
+    else
+        echo -e "${RED}❌ Haskell не найден${NC}"
+        missing_deps+=("haskell")
+    fi
+    
+    # Dart
+    if command -v dart &> /dev/null; then
+        echo -e "${GREEN}✅ Dart найден${NC}"
+    else
+        echo -e "${RED}❌ Dart не найден${NC}"
+        missing_deps+=("dart")
+    fi
+    
+    # Lua
+    if command -v lua &> /dev/null; then
+        echo -e "${GREEN}✅ Lua найден${NC}"
+    else
+        echo -e "${RED}❌ Lua не найден${NC}"
+        missing_deps+=("lua")
+    fi
+    
+    # Assembly
+    if command -v nasm &> /dev/null && command -v gcc &> /dev/null; then
+        echo -e "${GREEN}✅ Assembly (nasm + gcc) найден${NC}"
+    else
+        echo -e "${RED}❌ Assembly (nasm + gcc) не найден${NC}"
+        missing_deps+=("assembly")
+    fi
+    
     if [ ${#missing_deps[@]} -eq 0 ]; then
         echo -e "${GREEN}✅ Все зависимости найдены!${NC}"
         echo ""
@@ -255,6 +319,46 @@ compile_programs() {
     tsc main.ts --target ES2020 --module commonjs
     cd "$PROJECT_ROOT"
     
+    # Zig
+    echo "Компилируем Zig..."
+    cd "$LANGUAGES_DIR/zig"
+    zig build-exe main.zig -O ReleaseFast --name zig_test
+    cd "$PROJECT_ROOT"
+    
+    # Ruby - не требует компиляции
+    echo -e "${GREEN}✅ Ruby готов${NC}"
+    
+    # PHP - не требует компиляции
+    echo -e "${GREEN}✅ PHP готов${NC}"
+    
+    # Scala
+    echo "Компилируем Scala..."
+    cd "$LANGUAGES_DIR/scala"
+    scalac Main.scala
+    cd "$PROJECT_ROOT"
+    
+    # Haskell
+    echo "Компилируем Haskell..."
+    cd "$LANGUAGES_DIR/haskell"
+    ghc -O2 -o haskell_test Main.hs
+    cd "$PROJECT_ROOT"
+    
+    # Dart
+    echo "Компилируем Dart..."
+    cd "$LANGUAGES_DIR/dart"
+    dart compile exe main.dart -o dart_test
+    cd "$PROJECT_ROOT"
+    
+    # Lua - не требует компиляции
+    echo -e "${GREEN}✅ Lua готов${NC}"
+    
+    # Assembly
+    echo "Компилируем Assembly..."
+    cd "$LANGUAGES_DIR/assembly"
+    as main.s -o main.o
+    gcc -o assembly_test main.o
+    cd "$PROJECT_ROOT"
+    
     echo -e "${GREEN}✅ Компиляция завершена!${NC}"
     echo ""
 }
@@ -299,6 +403,30 @@ run_all_tests() {
     
     # TypeScript
     run_test "TypeScript" "node main.js" "$LANGUAGES_DIR/typescript"
+    
+    # Zig
+    run_test "Zig" "./zig_test" "$LANGUAGES_DIR/zig"
+    
+    # Ruby
+    run_test "Ruby" "ruby main.rb" "$LANGUAGES_DIR/ruby"
+    
+    # PHP
+    run_test "PHP" "php main.php" "$LANGUAGES_DIR/php"
+    
+    # Scala
+    run_test "Scala" "scala Main.scala" "$LANGUAGES_DIR/scala"
+    
+    # Haskell
+    run_test "Haskell" "./haskell_test" "$LANGUAGES_DIR/haskell"
+    
+    # Dart
+    run_test "Dart" "./dart_test" "$LANGUAGES_DIR/dart"
+    
+    # Lua
+    run_test "Lua" "lua main.lua" "$LANGUAGES_DIR/lua"
+    
+    # Assembly
+    run_test "Assembly (x86-64)" "./assembly_test" "$LANGUAGES_DIR/assembly"
 }
 
 # Функция для создания файла результатов
@@ -405,6 +533,14 @@ cleanup() {
     find "$LANGUAGES_DIR" -name "*.js" -delete 2>/dev/null || true
     find "$LANGUAGES_DIR" -name "SpeedTest" -type d -exec rm -rf {} + 2>/dev/null || true
     find "$LANGUAGES_DIR" -name "target" -type d -exec rm -rf {} + 2>/dev/null || true
+    find "$LANGUAGES_DIR" -name "zig_test" -delete 2>/dev/null || true
+    find "$LANGUAGES_DIR" -name "haskell_test" -delete 2>/dev/null || true
+    find "$LANGUAGES_DIR" -name "dart_test" -delete 2>/dev/null || true
+    find "$LANGUAGES_DIR" -name "Main.class" -delete 2>/dev/null || true
+    find "$LANGUAGES_DIR" -name "Main.hi" -delete 2>/dev/null || true
+    find "$LANGUAGES_DIR" -name "Main.o" -delete 2>/dev/null || true
+    find "$LANGUAGES_DIR" -name "assembly_test" -delete 2>/dev/null || true
+    find "$LANGUAGES_DIR" -name "main.o" -delete 2>/dev/null || true
     
     # Удаляем временные файлы результатов
     rm -f "$RESULTS_FILE" "$DETAILED_FILE" "$ALGORITHM_TIMES_FILE"
